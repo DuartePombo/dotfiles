@@ -3,7 +3,8 @@
 `Space` is the leader key. Press it and wait: which-key lists everything under it. `<leader>sk` searches all keys.
 While you're in the middle of a command (`d a…`, `s a i…`, `q…`, `Space s…`), a peach box at the bottom right shows the keys
 typed so far. When the command completes, it turns grey for 5 s, or until the next command, so you see what just
-ran (`<leader>tk` hides it). Shortcuts never time out: pause as
+ran. While a macro records (`qa` … `q`) it's red and shows the whole macro so far; at `q` the finished macro turns grey
+(`<leader>tk` hides the box). Shortcuts never time out: pause as
 long as you like between their keys (`Esc` cancels).
 
 The full tutorial, with exercises and mnemonics, is a local folder: `~/pombo/projects/nvim-tutorial` (not in this repo).
