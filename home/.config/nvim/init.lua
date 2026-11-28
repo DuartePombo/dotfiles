@@ -162,8 +162,14 @@ vim.o.signcolumn = 'yes'
 -- Decrease update time
 vim.o.updatetime = 250
 
--- Decrease mapped sequence wait time
+-- Shortcuts of several keys (sa, gc, Space s f...) wait for the next key as long as you need: kickstart's 0.3 s limit
+-- made a pause after `s` drop the shortcut, and the next keys did something else (`a` started typing...).
+-- Only Neovim's terminal keeps 0.3 s: there <Esc><Esc> leaves terminal mode, and a single Esc must still reach the
+-- program (Claude, fzf) instead of waiting for a second one.
+vim.o.timeout = false
 vim.o.timeoutlen = 300
+vim.api.nvim_create_autocmd('TermEnter', { callback = function() vim.o.timeout = true end })
+vim.api.nvim_create_autocmd('TermLeave', { callback = function() vim.o.timeout = false end })
 
 -- Configure how new splits should be opened
 vim.o.splitright = true
@@ -237,6 +243,8 @@ vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper win
 if not vim.g.vscode then require('custom.run').setup() end
 -- Work notes: daily note, project notes, to-dos (<leader>n...): lua/custom/notes.lua
 if not vim.g.vscode then require('custom.notes').setup() end
+-- The keys of the command being typed, in a box at the bottom right until it's complete (<leader>tk toggles)
+if not vim.g.vscode then require 'custom.pending_keys' end
 
 -- My Neovim tutorial (~/pombo/projects/nvim-tutorial): <leader>? opens its index, <leader>s? searches all of it
 local tutorial = vim.fn.expand '~/pombo/projects/nvim-tutorial'
@@ -433,6 +441,9 @@ require('lazy').setup({
     'folke/which-key.nvim',
     event = 'VimEnter', -- Sets the loading event to 'VimEnter'
     opts = {
+      -- Its menu also opens after `s` (mini.surround: add, delete, replace...). which-key's automatic triggers skip
+      -- `s`, so Neovim held the key silently until the next one, and the pending keys box couldn't show it either.
+      triggers = { { '<auto>', mode = 'nxso' }, { 's', mode = { 'n', 'x' } } },
       -- delay between pressing a key and opening which-key (milliseconds)
       -- this setting is independent of vim.o.timeoutlen
       delay = 0,
