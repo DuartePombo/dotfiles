@@ -40,7 +40,7 @@ end
 local function show()
   if not enabled or (#keys == 0 and not done) then return close() end
   local pending = #keys > 0
-  local text = pending and (' keys: ' .. table.concat(keys, ' ') .. ' ') or (' ' .. table.concat(done, ' ') .. ' ')
+  local text = ' ' .. table.concat(pending and keys or done, ' ') .. ' ' -- the same look: only the colour differs
   local hl = pending and 'Normal:PendingKeys' or 'Normal:PendingKeysDone'
   local width = vim.fn.strdisplaywidth(text)
   if not (buf and vim.api.nvim_buf_is_valid(buf)) then buf = vim.api.nvim_create_buf(false, true) end
