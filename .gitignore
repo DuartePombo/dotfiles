@@ -21,6 +21,7 @@
 **/.bashrc.local
 **/.tmux-sessionizer.local
 **/.work-notes.local
+**/.claude-work.local
 
 # Database work never belongs here: saved queries, exported results, schema builds, backups (a file saved into
 # this folder by mistake must not be committable)

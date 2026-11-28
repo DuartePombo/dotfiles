@@ -251,12 +251,59 @@ end, { desc = '[S]earch the tutorial [?]' })
 -- Claude Code in its own kitty window, in the folder Neovim was started in (the project); Hyprland tiles it next
 -- to Neovim. When Claude exits, a shell stays open there. It inherits Neovim's environment, so the Python env
 -- picked with <leader>vs is the one its commands use.
-vim.keymap.set('n', '<leader>ac', function()
+-- Two accounts: personal (`claude`) and work. The work command and the folders that are work live in
+-- ~/.claude-work.local (local only, so work names stay out of this public repo), lines like:
+--   command <the work Claude command, e.g. an alias from ~/.bashrc.local>
+--   folder <a work folder; projects inside it use the work Claude>     (one line per folder, ~ allowed)
+-- <leader>ai picks the account by folder; <leader>ap / <leader>aw force personal / work. (VS Code mode keeps its own
+-- <leader>ac: the Claude panel of the profile's extension, lua/custom/vscode.lua.)
+local function claude_work_settings()
+  local settings = { folders = {} }
+  local file = io.open(vim.fn.expand '~/.claude-work.local')
+  if not file then return settings end
+  for line in file:lines() do
+    local key, value = line:match '^%s*(%a+)%s+(.-)%s*$'
+    if key == 'command' then
+      settings.command = value
+    elseif key == 'folder' then
+      table.insert(settings.folders, vim.fs.normalize(vim.fn.expand(value)))
+    end
+  end
+  file:close()
+  return settings
+end
+
+local function open_claude(account) -- 'personal', 'work' or 'auto'
   if vim.fn.executable 'kitty' == 0 or not vim.env.WAYLAND_DISPLAY then
     return vim.notify('Claude Code opens in a kitty window: needs the desktop session', vim.log.levels.WARN)
   end
-  vim.fn.jobstart({ 'kitty', '--directory', vim.fn.getcwd(), 'bash', '-ic', 'claude; exec bash' }, { detach = true })
-end, { desc = '[A]I: [C]laude Code in a new window' })
+  local cwd = vim.fs.normalize(vim.fn.getcwd())
+  local work = claude_work_settings()
+  if account == 'auto' then
+    account = 'personal'
+    for _, folder in ipairs(work.folders) do
+      if cwd == folder or vim.startswith(cwd, folder .. '/') then
+        account = 'work'
+        break
+      end
+    end
+  end
+  local command = 'claude'
+  if account == 'work' then
+    if not work.command then
+      return vim.notify('No work Claude set up: ~/.claude-work.local needs a "command <work Claude>" line', vim.log.levels.WARN)
+    end
+    command = work.command
+  end
+  vim.fn.jobstart({ 'kitty', '--directory', cwd, 'bash', '-ic', command .. '; exec bash' }, { detach = true })
+  vim.notify('Claude Code (' .. account .. ' account) in ' .. vim.fn.fnamemodify(cwd, ':~'))
+end
+
+if not vim.g.vscode then
+  vim.keymap.set('n', '<leader>ai', function() open_claude 'auto' end, { desc = '[A]I: Claude, account by folder (work folders: work)' })
+  vim.keymap.set('n', '<leader>ap', function() open_claude 'personal' end, { desc = '[A]I: Claude, [P]ersonal account' })
+  vim.keymap.set('n', '<leader>aw', function() open_claude 'work' end, { desc = '[A]I: Claude, [W]ork account' })
+end
 
 -- Easier window resizing
 vim.keymap.set('n', '<M-Up>', ':resize +2<CR>', { desc = 'Increase window height' })

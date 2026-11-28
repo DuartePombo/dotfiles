@@ -149,7 +149,8 @@ Like VS Code's Source Control:
 | `<leader>hp` / `<leader>hs` / `<leader>hr` | preview / stage / reset the change (hunk); `hS` / `hR` the whole file |
 | `<leader>hb` / `<leader>tb` | blame the line / show blame on every line you're on |
 | `<leader>hd` / `<leader>hD` | diff the file against the staged version / the last commit |
-| `<leader>ac` | Claude Code in a new kitty window, in the project folder. Back to Neovim: `Alt+H`/`Alt+L` (or `Alt+Shift+S` to park it in the scratchpad, `Alt+S` to show/hide). Review its edits with `<leader>gd` |
+| `<leader>ai` | Claude Code in a new kitty window, in the project folder, with the account picked by folder: the work account inside the work folders, the personal one elsewhere. Back to Neovim: `Alt+H`/`Alt+L` (or `Alt+Shift+S` to park it in the scratchpad, `Alt+S` to show/hide). Review its edits with `<leader>gd` |
+| `<leader>ap` / `<leader>aw` | the same, forcing the **p**ersonal / **w**ork account. The work command and folders live in `~/.claude-work.local` (local only): `command <work Claude>` and one `folder <path>` per line |
 
 ## Markdown
 Rendered in place (`<leader>tm` switches to raw). Enter (or `gd`) on a link opens it, `Ctrl+o` comes back;
@@ -182,7 +183,7 @@ VS Code's `asvetliakov.vscode-neovim` extension runs this same config as its edi
   `init.lua`. The Jupyter plugins, the custom paste and run helpers stay off too.
 - `lua/custom/vscode.lua` gives the Space keys the same meaning with VS Code's commands: `Space s f` Quick Open,
   `Space s g` the Search view, `gra` quick fixes, `Space g g` Source Control, `Space d ...` VS Code's debugger,
-  `Space j ...` notebook cells (or the Interactive Window for `# %%` cells in a `.py` file), `Space a c` Claude.
+  `Space j ...` notebook cells (or the Interactive Window for `# %%` cells in a `.py` file), `Space a i` Claude.
   Keys without a VS Code counterpart say "only in Neovim" instead of falling through to Vim.
 - No which-key there, so `timeout` is off (a slow `Space s g` never turns into Vim commands); the keys typed so far
   show in VS Code's status bar, and so does the mode (`-- INSERT --`...), through a one-item status line rather than
