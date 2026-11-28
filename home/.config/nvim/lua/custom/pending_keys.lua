@@ -1,7 +1,6 @@
 -- The keys of the command you're typing, in a small box at the bottom right: `d a`, `s a i w`, `q a`, `2 d`...
 -- Peach while Neovim is still waiting for more keys (however long you pause). When the command completes, the box
--- turns grey (`d a w`: what just ran) for 5 seconds, or until the next command starts. Only for
--- commands of 2+ keys: a plain `j` or `i` needs no confirmation, and every move would flash a box.
+-- turns grey (`d a w`, or just `j`: what just ran) for 5 seconds, or until the next command starts.
 -- Unlike 'showcmd', it also shows the keys that plugin shortcuts read (mini.ai, mini.surround).
 -- How: vim.on_key records each typed key; the SafeState event ("nothing pending, waiting for the user") = complete.
 -- Not in typing, terminal or command-line mode: there keys are text, not commands. <leader>tk turns it off and on.
@@ -9,7 +8,7 @@ local M = {}
 
 local ns = vim.api.nvim_create_namespace 'pending_keys'
 local keys = {} -- the command being typed
-local done -- the last completed command (2+ keys), shown in grey for a few seconds
+local done -- the last completed command, shown in grey for a few seconds
 local done_timer
 local DONE_SECONDS = 5
 -- Neovim reports one keypress in different shapes: which-key reads a key and then replays it (`g g` arrives as 'g' 'g' 'g'),
@@ -71,15 +70,34 @@ end
 
 local ignored_modes = { i = true, R = true, t = true, c = true }
 
+-- Readable names: <Esc> → Esc, <CR> → Enter, <C-d> → Ctrl+d, <M-x> → Alt+x
+local names = { ['<CR>'] = 'Enter', ['<BS>'] = 'Backspace', ['<lt>'] = '<', ['<Space>'] = 'Space' }
+local function pretty(key)
+  if names[key] then return names[key] end
+  local ctrl = key:match '^<C%-(.+)>$'
+  if ctrl then return 'Ctrl+' .. (#ctrl == 1 and ctrl:lower() or ctrl) end -- Neovim says <C-D>; docs write Ctrl+d
+  local alt = key:match '^<[MA]%-(.+)>$'
+  if alt then return 'Alt+' .. alt end
+  return key:match '^<(.+)>$' or key
+end
+
 -- One typed chunk ('sa', '<Space>sf') → separate keys ('s', 'a' / 'Space', 's', 'f')
 local function split(text)
   local out, i = {}, 1
   while i <= #text do
     local key = text:match('^<[^<>]+>', i) or text:match('^[%z\1-\127\194-\244][\128-\191]*', i) or text:sub(i, i)
-    out[#out + 1] = key
+    out[#out + 1] = pretty(key)
     i = i + #key
   end
   return out
+end
+
+-- First keys of commands that wait for more: drawn in peach at once (Neovim runs no queued code while waiting for a
+-- register, a character or a count). Any other first key (`j`, `x`, `u`...) completes on its own: no peach flash,
+-- it goes straight to grey.
+local waits_for_more = {}
+for key in ('d c y g z s q f F t T r m \' ` @ " < > = [ ] Z Space Ctrl+w 1 2 3 4 5 6 7 8 9'):gmatch '%S+' do
+  waits_for_more[key] = true
 end
 
 vim.on_key(function(_, typed)
@@ -92,7 +110,7 @@ vim.on_key(function(_, typed)
   local chunk = {}
   for _, key in ipairs(split(vim.fn.keytrans(typed))) do
     if not (key:find 'Mouse' or key:find 'Scroll' or key:find 'Drag' or key:find 'Release') then
-      chunk[#chunk + 1] = key == '<Space>' and 'Space' or key
+      chunk[#chunk + 1] = key
     end
   end
   -- A multi-key report repeats the keys shown so far at its start: keep only what comes after the overlap
@@ -113,13 +131,14 @@ vim.on_key(function(_, typed)
     end
   end
   if overlap >= #chunk then return end
-  if #keys == 0 then stop_done() end -- a new command starts: the grey box of the previous one goes
+  local first = #keys == 0
+  if first then stop_done() end -- a new command starts: the grey box of the previous one goes
   for i = overlap + 1, #chunk do
     keys[#keys + 1] = chunk[i]
   end
   -- Draw now: while Neovim waits for the next key (`q` + register, a plugin reading a key after `d a`), queued
-  -- code doesn't run
-  pcall(show)
+  -- code doesn't run. Not for a first key that completes on its own (`j`): it would flash peach before turning grey.
+  if not first or waits_for_more[keys[1]] then pcall(show) end
   -- ...and again as a NEW window once the key is handled: an operator (`d`, `c`, `y`) repaints the screen over it
   vim.schedule(function()
     close()
@@ -127,11 +146,11 @@ vim.on_key(function(_, typed)
   end)
 end, ns)
 
--- Command complete → the keys in grey for a few seconds (2+ keys), else nothing
+-- Command complete → its keys in grey for a few seconds
 vim.api.nvim_create_autocmd('SafeState', {
   callback = function()
     if #keys == 0 then return end
-    if #keys >= 2 then
+    do
       stop_done()
       done = keys
       done_timer = vim.uv.new_timer()
