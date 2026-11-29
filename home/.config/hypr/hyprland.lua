@@ -45,7 +45,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("mouse-dpi")  -- the G502 wakes up at its last DPI level: back to 1600 (~/.local/bin/mouse-dpi)
 
     -- The apps with a home open there at login, silently: each goes to its workspace in the background, while the
-    -- screens start on empty workspaces (8 in front, 5 on the right, 9 on the laptop: host.lua). Opened later from
+    -- screens start on empty workspaces (8 on the laptop, 9 in front, 10 on the right: host.lua). Opened later from
     -- Alt+D, the same apps still switch to their workspace (the home rules further down).
     local login_apps = {
         { cmd = "app-launch work-projects",   workspace = 1 },

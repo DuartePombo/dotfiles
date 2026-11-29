@@ -31,12 +31,12 @@ if mode == "docked" then
     -- (projects, both Chromes), side things (Slack, work notes, WhatsApp) on the laptop screen, extras on the right
     -- monitor: a terminal next to the projects, and the Windows desktop (Excel's bright ribbon stays off the OLED).
     -- Mobile: everything on the laptop screen.
-    -- Each screen starts on an empty workspace, 8 in front, 5 on the right and 9 on the laptop; the apps opened at
-    -- login wait in their homes (hyprland.lua, autostart).
+    -- Each screen starts on an empty workspace, in desk order: 8 on the laptop (left), 9 in front, 10 on the right;
+    -- the apps opened at login wait in their homes (hyprland.lua, autostart).
     local homes = {
-        { monitor = "desc:" .. front, default = "8", workspaces = { "1", "2", "6", "8" } },
-        { monitor = "desc:" .. right, default = "5", workspaces = { "5", "10" } },
-        { monitor = "eDP-1",          default = "9", workspaces = { "3", "4", "7", "9" } },
+        { monitor = "desc:" .. front, default = "9",  workspaces = { "1", "2", "6", "9" } },
+        { monitor = "desc:" .. right, default = "10", workspaces = { "5", "10" } },
+        { monitor = "eDP-1",          default = "8",  workspaces = { "3", "4", "7", "8" } },
     }
     for _, screen in ipairs(homes) do
         for _, ws in ipairs(screen.workspaces) do

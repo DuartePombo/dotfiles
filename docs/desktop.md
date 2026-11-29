@@ -56,7 +56,7 @@ screen. Start the apps from `Alt+D` by these names and they open on their worksp
 | 5 | Terminal (free), next to the projects | right monitor |
 | 6 | Chrome (personal): opens links from all other apps | front monitor |
 | 7 | WhatsApp (WhatsApp Web in its own window; scan the QR code once) | laptop |
-| 8 / 9 | free | front monitor / laptop |
+| 8 / 9 | free | laptop / front monitor |
 | 10 | Windows: the whole Windows desktop in fullscreen, where Office lives (see Microsoft Office below) | right monitor |
 
 A Chrome started by a program (an RPA robot through Selenium: no window name of its own, class `google-chrome`)
@@ -64,8 +64,8 @@ opens on the right monitor, in whatever workspace shows there, to watch it next 
 alone: where you are).
 
 At login, Work projects, Chrome (work), Slack, Work notes, Chrome (personal) and WhatsApp open in their homes
-silently, while the screens start on empty workspaces: 8 in front, 5 on the right and 9 on the laptop (the laptop
-alone: 9). The list:
+silently, while the screens start on empty workspaces, in desk order: 8 on the laptop, 9 in front, 10 on the right
+(the laptop alone: 9). The list:
 `hyprland.lua`, autostart; the starting workspaces: `host.lua`.
 
 If the bar ever disappears from one screen with its space still reserved: it was (re)started while that screen showed
