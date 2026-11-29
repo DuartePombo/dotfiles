@@ -254,6 +254,21 @@ local function is_office(window)
     return class:find("^microsoft ") ~= nil or class:find("onlyoffice", 1, true) ~= nil
         or class:find("libreoffice", 1, true) ~= nil or class == "soffice"
 end
+-- WhatsApp's window (workspace 7; its keys: Alt+J/K below, Super+F/R further down)
+local function is_whatsapp(window)
+    return window ~= nil and window.class ~= nil and window.class:find("^chrome%-web%.whatsapp%.com__%-") ~= nil
+end
+-- WhatsApp alone on its workspace: no other tiled window above or below it to move the focus to
+local function whatsapp_alone(window)
+    if not is_whatsapp(window) or not window.workspace then return false end
+    for _, w in ipairs(hl.get_windows()) do
+        if w.address ~= window.address and w.mapped and not w.hidden and not w.floating
+            and w.workspace and w.workspace.id == window.workspace.id then
+            return false
+        end
+    end
+    return true
+end
 -- When the marker gets the focus, give it back to the most recently used real window.
 hl.on("window.active", function()
     if not is_rdp_marker(hl.get_active_window()) then return end
@@ -311,8 +326,20 @@ hl.bind(mainMod .. " + period", leave_office(hl.dsp.exec_cmd(lock)), always)
 -- Move focus with mainMod + h/j/k/l
 hl.bind(mainMod .. " + H", desktop_or_office("H", hl.dsp.focus({ direction = "left" })))
 hl.bind(mainMod .. " + L", desktop_or_office("L", hl.dsp.focus({ direction = "right" })))
-hl.bind(mainMod .. " + K", desktop_or_office("K", hl.dsp.focus({ direction = "up" })))
-hl.bind(mainMod .. " + J", desktop_or_office("J", hl.dsp.focus({ direction = "down" })))
+-- In WhatsApp, when it's alone on its workspace (nothing above or below to move to), Alt+K / Alt+J go to the previous /
+-- next chat instead (WhatsApp's own keys for that: Ctrl+Alt+Shift+[ / ]); held, they keep going.
+local function focus_or_chat(key, direction, bracket)
+    local move = desktop_or_office(key, hl.dsp.focus({ direction = direction }))
+    return function()
+        if whatsapp_alone(hl.get_active_window()) then
+            hl.dispatch(hl.dsp.send_shortcut({ mods = "CTRL ALT SHIFT", key = bracket }))
+        else
+            move()
+        end
+    end
+end
+hl.bind(mainMod .. " + K", focus_or_chat("K", "up", "bracketleft"), { repeating = true })
+hl.bind(mainMod .. " + J", focus_or_chat("J", "down", "bracketright"), { repeating = true })
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
@@ -367,25 +394,20 @@ hl.bind("SUPER + SHIFT + B", super_cmd("bar pin"),    always)
 -- Super+A: choose the speaker and microphone (~/.local/bin/audio-switch), e.g. the laptop's speakers while the
 -- earbuds are in. Also a right-click on the bar's volume. Headphones take over again when they next connect.
 hl.bind("SUPER + A",         super_cmd("audio-switch"), always)
--- WhatsApp (its own window, workspace 7): its shortcuts are long (next chat = Ctrl+Alt+Shift+]) and the Alt ones never
--- arrive (Alt is the desktop's key). While WhatsApp is the focused window, Super + one key presses them for it;
--- elsewhere these keys do nothing. WhatsApp's own simple keys stay: Enter sends, Esc closes the chat, Ctrl+Up edits
--- your last message. (Its full list: WhatsApp's menu → Settings → Keyboard shortcuts.)
-local function is_whatsapp(window)
-    return window ~= nil and window.class ~= nil and window.class:find("^chrome%-web%.whatsapp%.com__%-") ~= nil
-end
+-- WhatsApp (its own window, workspace 7): Super+F finds a chat (WhatsApp's Ctrl+Alt+/), Super+R replies (WhatsApp's
+-- Alt+R, without the one-hand stretch); next / previous chat are Alt+J / Alt+K (with the focus keys above). Only while
+-- WhatsApp is the focused window; elsewhere these keys do nothing. WhatsApp's own simple keys stay: Enter sends, Esc
+-- closes the chat, Ctrl+Up edits your last message. (Its full list: WhatsApp's menu → Settings → Keyboard shortcuts.)
 local whatsapp_keys = {
-    { key = "F", mods = "CTRL ALT",       send = "slash" },                           -- find a chat (WhatsApp: Search)
-    { key = "J", mods = "CTRL ALT SHIFT", send = "bracketright", repeating = true },  -- next chat, down the list
-    { key = "K", mods = "CTRL ALT SHIFT", send = "bracketleft",  repeating = true },  -- previous chat, up the list
-    { key = "R", mods = "ALT",            send = "R" },                               -- reply
+    { key = "F", mods = "CTRL ALT", send = "slash" },  -- find a chat (WhatsApp: Search)
+    { key = "R", mods = "ALT",      send = "R" },      -- reply
 }
 for _, k in ipairs(whatsapp_keys) do
     hl.bind("SUPER + " .. k.key, function()
         if is_whatsapp(hl.get_active_window()) then
             hl.dispatch(hl.dsp.send_shortcut({ mods = k.mods, key = k.send }))
         end
-    end, { repeating = k.repeating or false })
+    end)
 end
 
 -- Scroll through existing workspaces with mainMod + scroll
