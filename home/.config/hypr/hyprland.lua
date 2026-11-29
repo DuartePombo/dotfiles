@@ -367,6 +367,26 @@ hl.bind("SUPER + SHIFT + B", super_cmd("bar pin"),    always)
 -- Super+A: choose the speaker and microphone (~/.local/bin/audio-switch), e.g. the laptop's speakers while the
 -- earbuds are in. Also a right-click on the bar's volume. Headphones take over again when they next connect.
 hl.bind("SUPER + A",         super_cmd("audio-switch"), always)
+-- WhatsApp (its own window, workspace 7): its shortcuts are long (next chat = Ctrl+Alt+Shift+]) and the Alt ones never
+-- arrive (Alt is the desktop's key). While WhatsApp is the focused window, Super + one key presses them for it;
+-- elsewhere these keys do nothing. WhatsApp's own simple keys stay: Enter sends, Esc closes the chat, Ctrl+Up edits
+-- your last message. (Its full list: WhatsApp's menu → Settings → Keyboard shortcuts.)
+local function is_whatsapp(window)
+    return window ~= nil and window.class ~= nil and window.class:find("^chrome%-web%.whatsapp%.com__%-") ~= nil
+end
+local whatsapp_keys = {
+    { key = "F", mods = "CTRL ALT",       send = "slash" },                           -- find a chat (WhatsApp: Search)
+    { key = "J", mods = "CTRL ALT SHIFT", send = "bracketright", repeating = true },  -- next chat, down the list
+    { key = "K", mods = "CTRL ALT SHIFT", send = "bracketleft",  repeating = true },  -- previous chat, up the list
+    { key = "R", mods = "ALT",            send = "R" },                               -- reply
+}
+for _, k in ipairs(whatsapp_keys) do
+    hl.bind("SUPER + " .. k.key, function()
+        if is_whatsapp(hl.get_active_window()) then
+            hl.dispatch(hl.dsp.send_shortcut({ mods = k.mods, key = k.send }))
+        end
+    end, { repeating = k.repeating or false })
+end
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))

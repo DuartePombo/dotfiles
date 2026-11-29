@@ -40,6 +40,7 @@
 | `Super+Left` / `Super+Right` | volume down / up (hold to keep going), like the laptop's volume keys: for the Glove80, which has none |
 | `Super+A` | **a**udio: choose the speaker and microphone (e.g. the laptop's speakers while the earbuds are in); also a right-click on the bar's volume. `Space` or `Enter` picks and the menu stays (✓ moves), `Esc` closes. Bluetooth headphones take over again when they next connect |
 | `Super+B` / `Super+Shift+B` | the **b**ars: hide them all (the windows take the space) or bring them back / pin the front monitor's bar (see Bar and tray) |
+| `Super+F` / `Super+J` / `Super+K` / `Super+R` | in WhatsApp only: **f**ind a chat (type a name, `Enter`), next / previous chat (hold to keep going), **r**eply. WhatsApp's own: `Enter` sends, `Esc` closes the chat, `Ctrl+↑` edits your last message |
 | `Super+.` | emoji picker (rofimoji): the emoji is typed where the cursor is |
 | Volume, mute, mic, brightness, media keys | work as labelled, also on the lock screen; volume and brightness show a popup (swayosd) |
 
@@ -55,7 +56,7 @@ screen. Start the apps from `Alt+D` by these names and they open on their worksp
 | 4 | Work notes: Neovim on today's note in the work notes folder (named in `~/.work-notes.local`, local only; default `~/notes/work`); `Space n` keys (see neovim.md); `Super+Shift+S`, then `p` (or `Space p i`) pastes the screenshot | laptop |
 | 5 | Terminal (free), next to the projects | right monitor |
 | 6 | Chrome (personal): opens links from all other apps | front monitor |
-| 7 | WhatsApp (WhatsApp Web in its own window; scan the QR code once) | laptop |
+| 7 | WhatsApp (WhatsApp Web in its own window; scan the QR code once). Keys: `Super+F` find a chat, `Super+J` / `Super+K` next / previous chat, `Super+R` reply | laptop |
 | 8 / 9 | free | laptop / front monitor |
 | 10 | Windows: the whole Windows desktop in fullscreen, where Office lives (see Microsoft Office below) | right monitor |
 
