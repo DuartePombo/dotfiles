@@ -439,7 +439,8 @@ local app_homes = {
     { name = "home-work-notes",      class = "^work-notes$",                      workspace = "4" },
     { name = "home-chrome-personal", class = "^chrome-personal$",                 workspace = "6" },
     -- silent: WhatsApp shares personal Chrome's process, so at login its window can't be matched to its own start
-    -- command; from the menu, app-launch focuses it itself
+    -- command; from the menu, app-launch focuses it itself. At login this rule loses to Hyprland's "open where the
+    -- process was launched" (personal Chrome's start, within 10 s), so app-launch --login moves it to 7 itself.
     { name = "home-whatsapp",        class = "^chrome-web\\.whatsapp\\.com__-",    workspace = "7 silent" },
     { name = "home-windows-desktop", class = "^Microsoft Windows$",              workspace = "10" },
 }

@@ -6,7 +6,7 @@
 #   app-launch work-notes             kitty + Neovim in the work notes folder (p pastes a screenshot)            → 4
 #                                     (the folder: first line of ~/.work-notes.local, local only; else ~/notes/work)
 #   app-launch chrome-personal [url]  personal Chrome (the usual ~/.config/google-chrome)                      → 6
-#   app-launch whatsapp               WhatsApp Web in its own app window, data in ~/.config/whatsapp-web        → 7
+#   app-launch whatsapp [--login]     WhatsApp Web as an app window of personal Chrome (--login: at login)     → 7
 set -u
 
 case "${1:-}" in
@@ -42,7 +42,21 @@ case "${1:-}" in
                 hyprctl -j clients | jq -e 'any(.[]; .class == "chrome-personal")' >/dev/null && break
                 sleep 0.5
             done
-            exec google-chrome-stable --class=chrome-personal --app=https://web.whatsapp.com
+            # Chrome may reopen WhatsApp itself (session restore): then don't open a second one
+            sleep 2
+            [[ -z $(wa_windows) ]] && setsid -f google-chrome-stable --class=chrome-personal --app=https://web.whatsapp.com >/dev/null 2>&1
+            # Its home rule (7) isn't enough at login: the window belongs to personal Chrome's process, and for 10 s
+            # after Chrome was started Hyprland opens that process's windows where Chrome was launched from
+            # (misc.initial_workspace_tracking; that's how it landed on 8). So move it to 7 here, without following it.
+            for _ in $(seq 60); do
+                win=$(wa_windows | head -n 1)
+                if [[ -n $win ]]; then
+                    hyprctl eval "hl.dispatch(hl.dsp.window.move({ workspace = 7, follow = false, window = \"address:$win\" }))" >/dev/null
+                    exit 0
+                fi
+                sleep 0.5
+            done
+            exit 0
         fi
         before=$(wa_windows)
         setsid -f google-chrome-stable --class=chrome-personal --app=https://web.whatsapp.com >/dev/null 2>&1
