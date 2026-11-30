@@ -1,7 +1,7 @@
--- Debugging (DAP) for Python, C/C++ and JavaScript/TypeScript, with VS Code-style keys.
+-- Debugging (DAP) for Python, C/C++, JavaScript/TypeScript and C#, with VS Code-style panels.
 --
--- F5 starts debugging the current file (or continues when stopped), F9 toggles a breakpoint, F10/F11/Shift+F11
--- step over/into/out, Shift+F5 stops, Ctrl+Shift+F5 restarts. Everything is also under <leader>d (see
+-- F1 starts debugging the current file (or continues when stopped), F5/F6/F10 step over (next line)/into/out,
+-- Shift+F1 stops, F2 restarts from the top, F8 toggles a breakpoint. Everything is also under <leader>d (see
 -- docs/neovim.md). The debugger UI opens by itself: variables, watches, call stack, breakpoints, and the program's
 -- terminal; it stays open after the program ends (toggle it with <leader>du or F7).
 --
@@ -14,7 +14,7 @@ local function mason_bin(name)
   return vim.fn.stdpath 'data' .. '/mason/bin/' .. name
 end
 
--- F5 / <leader>dd: continue a running session, else debug the current file with its language's first configuration
+-- F1: continue a running session, else debug the current file with its language's first configuration
 local function debug_current_file()
   local dap = require 'dap'
   if dap.session() then return dap.continue() end
@@ -23,7 +23,7 @@ local function debug_current_file()
   dap.run(configs[1])
 end
 
--- dap-python's test debugging (pytest if the project uses it, else unittest), with the same interpreter as F5
+-- dap-python's test debugging (pytest if the project uses it, else unittest), with the same interpreter as F1
 local function python_test_opts()
   return { config = { pythonPath = require('custom.run').python(), cwd = vim.fn.getcwd() } }
 end
@@ -45,18 +45,21 @@ return {
     { 'theHamsta/nvim-dap-virtual-text', opts = {} },
   },
   keys = {
-    -- VS Code keys
-    { '<F5>', debug_current_file, desc = 'Debug: start (current file) / continue' },
-    { '<S-F5>', function() require('dap').terminate() end, desc = 'Debug: stop' },
-    { '<C-S-F5>', function() require('dap').restart() end, desc = 'Debug: restart' },
-    { '<F9>', function() require('dap').toggle_breakpoint() end, desc = 'Debug: toggle breakpoint' },
-    { '<F10>', function() require('dap').step_over() end, desc = 'Debug: step over' },
-    { '<F11>', function() require('dap').step_into() end, desc = 'Debug: step into' },
-    { '<S-F11>', function() require('dap').step_out() end, desc = 'Debug: step out' },
+    -- The four corners of the F-key row (the Glove80 has F1-F10; corners are found without looking):
+    -- the pinkies make the big jumps (F1 run on, F10 out of the function), the index fingers the small steps
+    -- (F5 next line, F6 into). Left to right: start, next, into, out. F8 (right ring finger): breakpoint.
+    -- F2 (next to F1): start over from the top, only while debugging (same as <leader>dR).
+    -- The same keys in VS Code (keybindings.json).
+    { '<F1>', debug_current_file, desc = 'Debug: start (current file) / continue' },
+    { '<S-F1>', function() require('dap').terminate() end, desc = 'Debug: stop' },
+    { '<F2>', function() require('dap').restart() end, desc = 'Debug: restart (from the top)' },
+    { '<F5>', function() require('dap').step_over() end, desc = 'Debug: step over (next line)' },
+    { '<F6>', function() require('dap').step_into() end, desc = 'Debug: step into' },
+    { '<F10>', function() require('dap').step_out() end, desc = 'Debug: step out' },
+    { '<F8>', function() require('dap').toggle_breakpoint() end, desc = 'Debug: toggle breakpoint' },
     { '<F7>', function() require('dapui').toggle() end, desc = 'Debug: toggle UI' },
 
     -- The same and more under <leader>d
-    { '<leader>dd', debug_current_file, desc = '[D]ebug current file / continue' },
     { '<leader>dc', function() require('dap').continue() end, desc = '[C]ontinue / pick a configuration' },
     { '<leader>dL', function() require('dap').run_last() end, desc = 'Run [L]ast configuration again' },
     { '<leader>dC', function() require('dap').run_to_cursor() end, desc = 'Run to [C]ursor' },
@@ -197,7 +200,7 @@ return {
       return vim.fn.input('DLL (build it first: dotnet build): ', dlls[1] or (proj .. '/bin/Debug/'), 'file')
     end
     dap.configurations.cs = {
-      -- first (F5): attach to the app you started yourself (dotnet run), so nothing starts by surprise
+      -- first (F1): attach to the app you started yourself (dotnet run), so nothing starts by surprise
       { type = 'coreclr', request = 'attach', name = '.NET: attach to a running process (dotnet run)', processId = utils.pick_process },
       { type = 'coreclr', request = 'launch', name = '.NET: launch a built .dll', program = pick_dll, cwd = '${workspaceFolder}', stopAtEntry = false },
     }

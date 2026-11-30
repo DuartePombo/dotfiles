@@ -146,12 +146,8 @@ end, '[R]un current file')
 map('n', '<leader>rl', act 'workbench.action.terminal.runRecentCommand', '[R]un [L]ast command (pick, Enter)')
 neovim_only('<leader>ra', 'Run with arguments')
 
--- [D]ebug (nvim-dap in Neovim; F5 / F9 / F10 / F11 are VS Code's own and the same in both) -------------------------
--- C#: like F5 in Neovim, attach to the app you started yourself (dotnet run), so nothing starts by surprise
-map('n', '<leader>dd', function()
-  if debugging() then return vscode.action 'workbench.action.debug.continue' end
-  vscode.action(vim.bo.filetype == 'cs' and 'csharp.attachToProcess' or 'workbench.action.debug.start')
-end, '[D]ebug current file / continue (C#: attach to a process)')
+-- [D]ebug (nvim-dap in Neovim; the F-keys are VS Code's own, set to the same layout in keybindings.json) -----------
+-- No <leader>dd (too close to dd): F1 starts / continues; C# F1 attaches to a process, as in Neovim (keybindings.json)
 map('n', '<leader>dc', function()
   vscode.action(debugging() and 'workbench.action.debug.continue' or 'workbench.action.debug.selectandstart')
 end, '[C]ontinue / pick a configuration')
