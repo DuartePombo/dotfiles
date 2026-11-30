@@ -14,15 +14,20 @@ return {
     require('venv-selector').setup {
       options = {
         notify_user_on_venv_activation = true,
-        -- Show conda env names instead of full paths
-        picker_columns = { 'marker', 'search_name', 'search_result' },
+        -- One readable column: the env's name and what it is ("this project" = a venv inside the folder Neovim was
+        -- started in, e.g. uv's .venv), instead of the internal search names (cwd, miniforge_envs...)
+        picker_columns = { 'marker', 'search_result' },
         on_telescope_result_callback = function(filename, source)
+          local env = filename:gsub('/bin/python$', '')
+          local function row(name, kind) return ('%-34s %s'):format(name, kind) end
           if source == 'miniforge_envs' then
-            return filename:match '/envs/([^/]+)/' or filename
+            return row(env:match '/envs/([^/]+)$' or env, 'conda')
           elseif source == 'miniforge_base' then
-            return 'base (miniforge3)'
+            return row('base', 'conda')
+          elseif source == 'cwd' or source == 'file' or source == 'workspace' then
+            return row(vim.fn.fnamemodify(env, ':.'), 'this project (' .. vim.fn.fnamemodify(vim.fn.getcwd(), ':t') .. ')')
           end
-          return filename
+          return row(vim.fn.fnamemodify(env, ':~'), source)
         end,
       },
       search = {
