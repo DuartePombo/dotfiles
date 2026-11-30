@@ -6,6 +6,9 @@
 
 "$schema" = "https://starship.rs/config-schema.json"
 add_newline = false
+# Time to look at the folder's files (default 30 ms). At login the disk is busy with every app starting, and the
+# first prompt printed "Scanning current directory timed out". Normally it takes 2 ms.
+scan_timeout = 100
 palette = "catppuccin_mocha"
 format = '$conda$python$username$hostname(${git_branch}${custom.dirty} )${custom.dir_parent}$directory$character'
 
