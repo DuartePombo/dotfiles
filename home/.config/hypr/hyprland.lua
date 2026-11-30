@@ -314,10 +314,10 @@ hl.bind(mainMod .. " + V",      desktop_or_office("V", hl.dsp.window.float({ act
 hl.bind(mainMod .. " + D",      desktop_or_office("D", hl.dsp.exec_cmd(menu)))
 hl.bind(mainMod .. " + P",      desktop_or_office("P", hl.dsp.window.pseudo()))          -- dwindle
 hl.bind(mainMod .. " + T",      desktop_or_office("T", hl.dsp.layout("togglesplit")))    -- dwindle
--- Fullscreen like F11 on Windows, for any window: Alt+F covers the whole screen (bar too),
--- Alt+Shift+F maximizes (fills the screen, keeps the bar). Same key again to go back.
-hl.bind(mainMod .. " + F",         desktop_or_office("F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" })))
-hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "maximized",  action = "toggle" }), always)
+-- Alt+F maximizes (fills the screen, keeps the bar: the one used most), Alt+Shift+F is fullscreen like F11 on Windows
+-- (covers the whole screen, bar too). Same key again to go back.
+hl.bind(mainMod .. " + F",         desktop_or_office("F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })))
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), always)
 -- Wallpaper: Alt+F9 a random still from ~/Pictures/wallpapers on all screens, Alt+Shift+F9 back to the moving ocean
 hl.bind(mainMod .. " + F9",         hl.dsp.exec_cmd("wallpaper random"))
 hl.bind(mainMod .. " + SHIFT + F9", hl.dsp.exec_cmd("wallpaper start"))

@@ -27,7 +27,7 @@
 | `Alt+Shift+1` … `Alt+Shift+0` | move window to workspace 1–10 |
 | `Alt+S` | show/hide the scratchpad workspace |
 | `Alt+Shift+S` | move window to the scratchpad |
-| `Alt+F` / `Alt+Shift+F` | fullscreen, covering the bar (like F11) / maximize, keeping the bar. Again to go back |
+| `Alt+F` / `Alt+Shift+F` | maximize, keeping the bar / fullscreen, covering the bar (like F11). Again to go back |
 | `Alt+V` | float / tile the window |
 | `Alt+P` | pseudo-tile |
 | `Alt+scroll` | next / previous workspace |
@@ -96,7 +96,7 @@ replaces the package's): it switches off Qt's texture atlas (`QSG_ATLAS_SIZE_LIM
 the icons were black. Drawing Zoom in software also fixed the icons but made all video black.
 
 ## Bar and tray
-- Hiding the bars: `Super+B` hides every bar and the windows grow into the strip (unlike `Alt+F`, they keep sharing
+- Hiding the bars: `Super+B` hides every bar and the windows grow into the strip (unlike `Alt+F`, the windows keep sharing
   the screen); `Super+B` again brings them back (if any bar is hidden, it shows them all).
 - The front monitor is an OLED, which can burn in when something sits still on it for hours: its bar is hidden at
   login and hides itself again 5 minutes after `Super+B` shows it. `Super+Shift+B` (or a click on the pigeon) pins it:
