@@ -245,6 +245,8 @@ if not vim.g.vscode then require('custom.run').setup() end
 if not vim.g.vscode then require('custom.notes').setup() end
 -- The keys of the command being typed, in a box at the bottom right until it's complete (<leader>tk toggles)
 if not vim.g.vscode then require 'custom.pending_keys' end
+-- Tab names: Git screens as "Git: changes", "Git: graph"... instead of internal names: lua/custom/tabline.lua
+if not vim.g.vscode then require 'custom.tabline' end
 
 -- My Neovim tutorial (~/pombo/projects/nvim-tutorial): <leader>? opens its index, <leader>s? searches all of it
 local tutorial = vim.fn.expand '~/pombo/projects/nvim-tutorial'
@@ -262,9 +264,12 @@ end, { desc = '[S]earch the tutorial [?]' })
 -- Two accounts: personal (`claude`) and work. The work command and the folders that are work live in
 -- ~/.claude-work.local (local only, so work names stay out of this public repo), lines like:
 --   command <the work Claude command, e.g. an alias from ~/.bashrc.local>
+--   config <the work account's CLAUDE_CONFIG_DIR, where its conversations are kept>
 --   folder <a work folder; projects inside it use the work Claude>     (one line per folder, ~ allowed)
 -- <leader>ai picks the account by folder; <leader>ap / <leader>aw force personal / work. (VS Code mode keeps its own
 -- <leader>ac: the Claude panel of the profile's extension, lua/custom/vscode.lua.)
+-- When that account already has conversations in this folder, Claude opens its list of them (`--resume`: newest
+-- first, Enter continues one); otherwise a new conversation. <leader>an always starts a new one.
 local function claude_work_settings()
   local settings = { folders = {} }
   local file = io.open(vim.fn.expand '~/.claude-work.local')
@@ -273,6 +278,8 @@ local function claude_work_settings()
     local key, value = line:match '^%s*(%a+)%s+(.-)%s*$'
     if key == 'command' then
       settings.command = value
+    elseif key == 'config' then
+      settings.config = vim.fs.normalize(vim.fn.expand(value))
     elseif key == 'folder' then
       table.insert(settings.folders, vim.fs.normalize(vim.fn.expand(value)))
     end
@@ -281,7 +288,17 @@ local function claude_work_settings()
   return settings
 end
 
-local function open_claude(account) -- 'personal', 'work' or 'auto'
+-- Does this account have conversations started in this folder? Claude keeps them as
+-- <config>/projects/<folder path, every character other than a-z A-Z 0-9 turned into ->/<id>.jsonl
+-- (names over 200 characters are cut and get a hash added). Conversations are deleted after 30 days by default.
+local function claude_has_conversations(config, cwd)
+  if not config then return false end
+  local name = vim.fn.substitute(cwd, '[^A-Za-z0-9]', '-', 'g')
+  if #name > 200 then name = name:sub(1, 200) .. '*' end
+  return #vim.fn.glob(config .. '/projects/' .. name .. '/*.jsonl', false, true) > 0
+end
+
+local function open_claude(account, new) -- account: 'personal', 'work' or 'auto'; new: never resume
   if vim.fn.executable 'kitty' == 0 or not vim.env.WAYLAND_DISPLAY then
     return vim.notify('Claude Code opens in a kitty window: needs the desktop session', vim.log.levels.WARN)
   end
@@ -296,19 +313,28 @@ local function open_claude(account) -- 'personal', 'work' or 'auto'
       end
     end
   end
-  local command = 'claude'
+  local command, config = 'claude', vim.env.CLAUDE_CONFIG_DIR or vim.fn.expand '~/.claude'
   if account == 'work' then
     if not work.command then
       return vim.notify('No work Claude set up: ~/.claude-work.local needs a "command <work Claude>" line', vim.log.levels.WARN)
     end
-    command = work.command
+    command, config = work.command, work.config
   end
+  local resume = not new and claude_has_conversations(config, cwd)
+  if resume then command = command .. ' --resume' end
   vim.fn.jobstart({ 'kitty', '--directory', cwd, 'bash', '-ic', command .. '; exec bash' }, { detach = true })
-  vim.notify('Claude Code (' .. account .. ' account) in ' .. vim.fn.fnamemodify(cwd, ':~'))
+  vim.notify(
+    ('Claude Code (%s account) in %s: %s'):format(
+      account,
+      vim.fn.fnamemodify(cwd, ':~'),
+      resume and 'your conversations here, Enter continues one (a new one: Space a n)' or 'new conversation'
+    )
+  )
 end
 
 if not vim.g.vscode then
-  vim.keymap.set('n', '<leader>ai', function() open_claude 'auto' end, { desc = '[A]I: Claude, account by folder (work folders: work)' })
+  vim.keymap.set('n', '<leader>ai', function() open_claude 'auto' end, { desc = '[A]I: Claude, account by folder (past conversations here: the list)' })
+  vim.keymap.set('n', '<leader>an', function() open_claude('auto', true) end, { desc = '[A]I: Claude, [N]ew conversation (account by folder)' })
   vim.keymap.set('n', '<leader>ap', function() open_claude 'personal' end, { desc = '[A]I: Claude, [P]ersonal account' })
   vim.keymap.set('n', '<leader>aw', function() open_claude 'work' end, { desc = '[A]I: Claude, [W]ork account' })
 end
@@ -564,13 +590,17 @@ require('lazy').setup({
         --   },
         -- },
         -- pickers = {}
-        defaults = {
-          -- Never list caches, virtual environments or node_modules (searches skip what .gitignore lists, but only
-          -- inside git repositories). Lua patterns, matched against the path.
-          file_ignore_patterns = {
-            '__pycache__/', '%.pyc$', '%.venv/', 'node_modules/', '%.pytest_cache/', '%.ruff_cache/', '%.mypy_cache/',
-          },
-        },
+        -- File searches never list caches, virtual environments or node_modules (they skip what .gitignore lists,
+        -- but only inside git repositories). Lua patterns, matched against the path. Only for the file pickers: as a
+        -- default for all pickers it also hid the project's .venv from <leader>vs (venv-selector's list is a picker).
+        pickers = (function()
+          local ignore = {
+            file_ignore_patterns = {
+              '__pycache__/', '%.pyc$', '%.venv/', 'node_modules/', '%.pytest_cache/', '%.ruff_cache/', '%.mypy_cache/',
+            },
+          }
+          return { find_files = ignore, live_grep = ignore, grep_string = ignore, oldfiles = ignore }
+        end)(),
         extensions = {
           ['ui-select'] = {
             require('telescope.themes').get_dropdown(),
@@ -1170,6 +1200,16 @@ require('lazy').setup({
         -- (#141420). tokyonight's own (#15161e) was almost the code's colour: the lines were nearly invisible.
         on_highlights = function(hl, c)
           hl.WinSeparator = { fg = c.fg_gutter, bold = true }
+          -- Neo-tree's git letters, VS Code's colours: U new / A added green, M changed orange, D deleted red,
+          -- ✓ staged green, ! conflict red; files git ignores (.venv, caches) in grey
+          hl.NeoTreeGitUntracked = { fg = c.green }
+          hl.NeoTreeGitAdded = { fg = c.green }
+          hl.NeoTreeGitStaged = { fg = c.green1 }
+          hl.NeoTreeGitModified = { fg = c.orange }
+          hl.NeoTreeGitDeleted = { fg = c.red }
+          hl.NeoTreeGitRenamed = { fg = c.green }
+          hl.NeoTreeGitConflict = { fg = c.red, bold = true }
+          hl.NeoTreeGitIgnored = { fg = c.comment }
         end,
       }
 

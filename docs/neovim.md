@@ -12,7 +12,7 @@ The full tutorial, with exercises and mnemonics, is a local folder: `~/pombo/pro
 
 ## What works per language
 
-| Language | Language server (completion, errors, go to definition) | Format (`<leader>f`) | Run (`<leader>rr`) | Debug (`F5`) |
+| Language | Language server (completion, errors, go to definition) | Format (`<leader>f`) | Run (`<leader>rr`) | Debug (`F1`) |
 |---|---|---|---|---|
 | Python | basedpyright (types) + Ruff (lint, imports) | Ruff | selected env | debugpy |
 | C, C++ | clangd (with clang-tidy) | clang-format | gcc/g++ `-g` | codelldb |
@@ -30,7 +30,7 @@ Inlay hints (`<leader>th`) show types, return types and parameter names in Pytho
 (the servers have them off by default; VS Code is set to the same choices).
 C#: needs the .NET SDKs from packages/pacman.txt (the current one, also for Roslyn, and 8). They build .NET 6
 projects too; Arch dropped .NET 6 itself, so run such an app on .NET 8 with `DOTNET_ROLL_FORWARD=Major dotnet run`.
-`F5` in a .cs file attaches to a running process (start the app yourself with `dotnet run`); the second entry
+`F1` in a .cs file attaches to a running process (start the app yourself with `dotnet run`); the second entry
 launches a built .dll. A project outside the .sln (e.g. a test project) gets fewer features.
 Web apps: Chrome debugging asks for the dev server's address (remembered) and maps sources from the app's own
 folder (nearest package.json), so it works in repos with several apps. Vite's dev server already reloads the page.
@@ -40,7 +40,7 @@ its build (make/CMake: `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON` so clangd follows it
 ## Python environment (like VS Code's "Select Interpreter")
 | Keys | Action |
 |---|---|
-| `<leader>vs` | pick the environment: Miniforge conda envs, conda base, the project's `.venv` (uv) |
+| `<leader>vs` | pick the environment: the project's `.venv` (uv; "this project" = inside the folder Neovim was started in), Miniforge conda envs, conda base |
 | `<leader>vi` | show the active interpreter |
 | `<leader>vd` | deactivate (back to the system python) |
 
@@ -57,15 +57,21 @@ an env active in the shell you started Neovim from, then `./.venv`, then the sys
 | `<leader>tt` | show/hide the terminal (`Esc Esc` leaves terminal mode) |
 
 ## Debugging
+The stepping keys sit on the four corners of the F-key row (the Glove80 has F1-F10), found without looking: the
+pinkies make the big jumps (`F1` run on to the next breakpoint, `F10` out of the function), the index fingers the
+small steps (`F5` next line, `F6` into). Left to right: start, next, into, out. `F2`, next to `F1`, starts over
+from the top; `F8` toggles a breakpoint.
+VS Code uses the same keys.
+
 | Keys | Action |
 |---|---|
-| `F5` / `<leader>dd` | debug the current file; continue when stopped |
-| `F9` / `<leader>db` | toggle breakpoint |
+| `F1` | debug the current file; continue when stopped (no `<leader>dd`: too close to `dd`; `<leader>dc` lists the ways to start) |
+| `F8` / `<leader>db` | toggle breakpoint |
 | `<leader>dB` | conditional breakpoint (`i > 3`) |
 | `<leader>dl` | log point: prints a message (`x is {x}`) instead of stopping |
-| `F10` / `<leader>dn` | step over (next line) |
-| `F11` / `<leader>di` | step into |
-| `Shift+F11` / `<leader>do` | step out |
+| `F5` / `<leader>dn` | step over (next line) |
+| `F6` / `<leader>di` | step into |
+| `F10` / `<leader>do` | step out: finish this function, pause back in its caller |
 | `<leader>dC` | run to the cursor |
 | `<leader>dk` / `<leader>dj` | move up / down the call stack |
 | `<leader>de` | evaluate the expression under the cursor (or the selection) |
@@ -73,8 +79,8 @@ an env active in the shell you started Neovim from, then `./.venv`, then the sys
 | `<leader>dr` | REPL: run code in the paused program |
 | `<leader>dE` | stop on exceptions (pick: raised / uncaught...) |
 | `<leader>dp` | pause |
-| `Shift+F5` / `<leader>dx` | stop |
-| `Ctrl+Shift+F5` / `<leader>dR` | restart |
+| `Shift+F1` / `<leader>dx` | stop |
+| `F2` / `<leader>dR` | restart: stop and start again from the top (only while debugging; after the program ended, `F1`) |
 | `<leader>dc` | pick a configuration: with arguments, attach to a process, Chrome, a project's `.vscode/launch.json` |
 | `<leader>dL` | run the last configuration again |
 | `<leader>dt` / `<leader>dT` | Python: debug the test method / class under the cursor (pytest or unittest) |
@@ -83,13 +89,13 @@ an env active in the shell you started Neovim from, then `./.venv`, then the sys
 
 The panels open by themselves: variables, watches, call stack, breakpoints, and the program's terminal (type input
 there). Values also show next to the code. The panels stay open after the program ends; `<leader>du` closes them.
-C/C++: `F5` compiles first; compile errors land in the quickfix list. Python needs no debugpy in your env.
+C/C++: `F1` compiles first; compile errors land in the quickfix list. Python needs no debugpy in your env.
 Chrome: start the dev server (`npm run dev`), then `<leader>dc` → "Chrome: open a URL".
 
 ## Jupyter notebooks
 `nvim notebook.ipynb` opens it as Python with `# %%` lines between cells (`# %% [markdown]` for text cells), so
 completion, errors and formatting work (the debugger needs a real .py file: plain `.py` files with `# %%` cells
-work with both F5 and the `<leader>j` keys). `:w` saves the `.ipynb`, including the outputs of the
+work with both F1 and the `<leader>j` keys). `:w` saves the `.ipynb`, including the outputs of the
 cells you ran. `nvim new.ipynb` creates a new notebook. The same cells work in plain `.py` files.
 
 | Keys | Action |
@@ -133,7 +139,7 @@ IPython magics (`%timeit`, `!pip install`) run normally.
 | `gc` / `gcc` | comment selection / line |
 | `sa` / `sd` / `sr` | add / delete / replace surrounding quotes or brackets (`saiw"`, `sd(`, `sr"'`) |
 | `<C-h/j/k/l>` | move between windows |
-| `\` | file tree |
+| `\` | file tree: everything shown (dotfiles, `.git`, `.venv`, caches), what git ignores in grey; git letters on the right like VS Code: `U` new, `A` added, `M` changed, `D` deleted, `!` conflict, `✓` staged |
 
 ## Search (Telescope)
 `<leader>sf` files, `<leader>sg` grep, `<leader>sw` word under the cursor, `<leader><leader>` open buffers,
@@ -146,16 +152,17 @@ Like VS Code's Source Control:
 | Keys | Action |
 |---|---|
 | `<leader>gg` | Source Control screen (Neogit): `s` stage, `u` unstage, `x` discard, `Tab` inline diff, `c c` commit, `P` push, `p` pull, `b` branches, `l` log, `Z` stash, `?` help, `q` close |
-| `<leader>gd` | all changes side by side, changed files as a tree on the left, staged / unstaged (Diffview; `-` stage, `X` discard, `q` close) |
+| `<leader>gd` | the main Git screen (Diffview): all changes side by side (removed red on the left, added green on the right), on the left, like VS Code's Source Control, the branch (`↑` to push, `↓` to pull), the changed files as a tree and under them the commit graph of all branches (gitgraph.nvim: a colour per branch; `Enter` on a commit shows its changes, `V` + `Enter` a range). In the file list: `-` stage / unstage, `X` discard, `c` commit menu, `P` push, `p` pull, `b` branches, `t` to the graph, `q` close. In the right pane: `Space h s` stages the change under the cursor, or the selected lines (`V`) |
 | `<leader>gc` then `c` | commit the staged changes (message buffer: `:wq` commits, `q` cancels; `a` amends, `w` rewords) |
-| `<leader>gl` / `<leader>gh` | commit graph / history of this file |
+| `<leader>gl` / `<leader>gh` | the commit graph full screen, with dates and authors (`Enter` on a commit: its changes side by side) / history of this file |
 | `<leader>gb` | switch branch |
 | `]c` / `[c` | next / previous change (margin: `+` added, `~` changed, `_` deleted) |
 | `<leader>hp` / `<leader>hs` / `<leader>hr` | preview / stage / reset the change (hunk); `hS` / `hR` the whole file |
 | `<leader>hb` / `<leader>tb` | blame the line / show blame on every line you're on |
 | `<leader>hd` / `<leader>hD` | diff the file against the staged version / the last commit |
 | `<leader>ai` | Claude Code in a new kitty window, in the project folder, with the account picked by folder: the work account inside the work folders, the personal one elsewhere. Back to Neovim: `Alt+H`/`Alt+L` (or `Alt+Shift+S` to park it in the scratchpad, `Alt+S` to show/hide). Review its edits with `<leader>gd` |
-| `<leader>ap` / `<leader>aw` | the same, forcing the **p**ersonal / **w**ork account. The work command and folders live in `~/.claude-work.local` (local only): `command <work Claude>` and one `folder <path>` per line |
+| `<leader>an` | the same, always a **n**ew conversation (`<leader>ai` opens Claude's list of your conversations in that folder first, when there are any: newest on top, `Enter` continues one) |
+| `<leader>ap` / `<leader>aw` | like `<leader>ai`, forcing the **p**ersonal / **w**ork account. The work command, its conversation folder and the work folders live in `~/.claude-work.local` (local only): `command <work Claude>`, `config <its CLAUDE_CONFIG_DIR>` and one `folder <path>` per line |
 
 ## Markdown
 Rendered in place (`<leader>tm` switches to raw). Enter (or `gd`) on a link opens it, `Ctrl+o` comes back;
