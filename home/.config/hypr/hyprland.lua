@@ -341,6 +341,13 @@ end
 hl.bind(mainMod .. " + K", focus_or_chat("K", "up", "bracketleft"), { repeating = true })
 hl.bind(mainMod .. " + J", focus_or_chat("J", "down", "bracketright"), { repeating = true })
 
+-- Move the window itself with mainMod + SHIFT + h/j/k/l: two side by side swap places. At the edge of a screen it goes
+-- on to the next screen in that direction (docked).
+hl.bind(mainMod .. " + SHIFT + H", hl.dsp.window.move({ direction = "left" }))
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.window.move({ direction = "right" }))
+hl.bind(mainMod .. " + SHIFT + K", hl.dsp.window.move({ direction = "up" }))
+hl.bind(mainMod .. " + SHIFT + J", hl.dsp.window.move({ direction = "down" }))
+
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do

@@ -21,6 +21,7 @@
 | `Ctrl+Alt+Delete` | menu: lock / log out / restart / shut down (no single key quits the desktop) |
 | `Alt+.` or `Super+L` | lock the screen (hyprlock; `Super+L` like Windows, also from the Windows desktop) |
 | `Alt+H` / `J` / `K` / `L` | move focus left / down / up / right (vim keys). In WhatsApp alone on its workspace, `Alt+J` / `Alt+K` go to the next / previous chat instead (hold to keep going) |
+| `Alt+Shift+H` / `J` / `K` / `L` | move the window that way: two side by side swap places; at a screen's edge it goes on to the next screen |
 | `Alt+T` | toggle the split direction (side by side / stacked) |
 | `Alt+1` … `Alt+0` | go to workspace 1–10 |
 | `Alt+Shift+1` … `Alt+Shift+0` | move window to workspace 1–10 |
