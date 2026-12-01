@@ -5,6 +5,10 @@
 
 local mode = os.getenv("HELIOS_GPU_MODE") or "mobile"
 
+-- Terminals on the laptop screen get a bigger font (kitty-screen-font, ~/.local/bin): 13 instead of kitty.conf's 11,
+-- the size one Ctrl+Shift+= gives. Screen name = size, several separated by spaces.
+hl.env("KITTY_FONT_BY_SCREEN", "eDP-1=13")
+
 if mode == "docked" then
     -- The desk, left to right: laptop | front | right. Monitors are matched by model ("desc:" + the start of the
     -- description `hyprctl monitors` shows), so each keeps its place and settings on whichever port it's plugged into:

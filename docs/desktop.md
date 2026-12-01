@@ -145,6 +145,11 @@ bar, kitty and VS Code.
   VS Code terminal) with Catppuccin's text colours, 8 px padding, 10% taller lines, 90% opacity over Hyprland's blur
   (`decoration.blur` in hyprland.lua, size 5, passes 2), and a quick grey cursor trail on jumps (`cursor_trail_*`).
   Changes apply to open windows after `kill -USR1` to kitty (or a new window).
+- Terminal font by screen: 13 on the laptop screen (the size one `Ctrl+Shift+=` gives), 11 on the monitors, so
+  Neovim too. A terminal moved to another screen changes size within a second (it reloads its config, which also
+  undoes a manual `Ctrl+Shift+=` / `-`). Sizes per screen: `KITTY_FONT_BY_SCREEN` in host.lua. How:
+  `~/.config/kitty/screen_font.py` (kitty.conf's last line, `geninclude`) asks Hyprland where the window is;
+  `~/.local/bin/kitty-screen-font` (started at login) sends kitty `SIGUSR1` when a terminal opens or changes screens.
 - Neovim: its terminal window has the file tree's colour; one status line at the bottom for the window you're in,
   thin lines between windows (`WinSeparator`, tokyonight's setup in init.lua).
 - Windows (hyprland.lua, `general.col` and `decoration`): the focused window's border is a dimmed "golden hour" sunset,

@@ -43,6 +43,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("wl-paste --type text --watch cliphist store")  -- clipboard history (Super+V)
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
     hl.exec_cmd("mouse-dpi")  -- the G502 wakes up at its last DPI level: back to 1600 (~/.local/bin/mouse-dpi)
+    hl.exec_cmd("kitty-screen-font")  -- terminals' font size by screen (host.lua: KITTY_FONT_BY_SCREEN; ~/.local/bin)
 
     -- The apps with a home open there at login, silently: each goes to its workspace in the background, while the
     -- screens start on empty workspaces (8 on the laptop, 9 in front, 10 on the right: host.lua). Opened later from

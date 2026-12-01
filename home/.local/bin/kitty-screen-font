@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# kitty-screen-font: a bigger terminal font on chosen screens, the normal one (kitty.conf's font_size) everywhere else.
+# On helios the laptop screen gets 13 instead of 11, the size one Ctrl+Shift+= gives; Neovim inside kitty follows.
+# Screens and sizes: KITTY_FONT_BY_SCREEN (host.lua), e.g. "eDP-1=13". Started at login (hyprland.lua), ends with
+# Hyprland.
+# How: kitty.conf ends with `geninclude screen_font.py`, which asks Hyprland where the window is and adds the right
+# font_size whenever kitty reads its config. This script writes the sizes for it ($XDG_RUNTIME_DIR/kitty-screen-font),
+# then listens to Hyprland's events: when a terminal opens, or moves to a screen with another size (a window moved,
+# monitors plugged in or out), it sends that kitty SIGUSR1, which makes kitty reload its config. Nothing else is sent
+# to kitty: no remote control.
+set -u
+
+runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+events=$runtime/hypr/${HYPRLAND_INSTANCE_SIGNATURE:?not inside Hyprland}/.socket2.sock
+
+declare -A size_for=()   # screen name → font size
+for pair in ${KITTY_FONT_BY_SCREEN:-}; do size_for[${pair%%=*}]=${pair#*=}; done
+printf '%s\n' "${KITTY_FONT_BY_SCREEN:-}" > "$runtime/kitty-screen-font.part" &&
+    mv "$runtime/kitty-screen-font.part" "$runtime/kitty-screen-font"
+
+declare -A screen_of=()  # kitty pid → the screen its window was on at the last check
+
+sync() {
+    local monitors pid screen
+    local -A seen=()
+    monitors=$(hyprctl monitors -j) || return 0
+    while IFS=$'\t' read -r pid screen; do
+        [[ -n $pid && -z ${seen[$pid]:-} ]] || continue
+        seen[$pid]=1
+        [[ $(cat "/proc/$pid/comm" 2>/dev/null) == kitty ]] || continue
+        if [[ -z ${screen_of[$pid]:-} ]]; then
+            # first seen: kitty read its config before its window existed, so it has the normal size
+            [[ -n ${size_for[$screen]:-} ]] && kill -USR1 "$pid"
+        elif [[ ${size_for[${screen_of[$pid]}]:-} != "${size_for[$screen]:-}" ]]; then
+            kill -USR1 "$pid"
+        fi
+        screen_of[$pid]=$screen
+    done < <(hyprctl clients -j | jq -r --argjson mons "$monitors" \
+        '.[] | select(.mapped) | .monitor as $id | "\(.pid)\t\($mons[] | select(.id == $id) | .name)"')
+    for pid in "${!screen_of[@]}"; do [[ -n ${seen[$pid]:-} ]] || unset 'screen_of[$pid]'; done   # closed terminals
+}
+
+sync
+while IFS= read -r line; do
+    case ${line%%>>*} in
+        openwindow | movewindow | movewindowv2 | moveworkspace | moveworkspacev2 | \
+        monitoradded | monitoraddedv2 | monitorremoved | monitorremovedv2) sync ;;
+    esac
+done < <(socat -U - "UNIX-CONNECT:$events")
