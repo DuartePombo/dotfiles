@@ -3,8 +3,10 @@
 #
 #   wallpaper start    the ocean set: a gently moving loop on each screen (mpvpaper), the scene picked per screen in
 #                      ~/.config/hypr-host/wallpapers.conf. Stills (swaybg) if mpvpaper or the videos are missing.
-#                      At login (hyprland.lua) and Alt+Shift+F9.
-#   wallpaper random   one random image from ~/Pictures/wallpapers on every screen (Alt+F9); the ocean folder is
+#                      At login (hyprland.lua).
+#   wallpaper ocean    the same, unless the ocean is already moving on every screen: then nothing (Alt+F9, so an
+#                      accidental press changes nothing)
+#   wallpaper random   one random image from ~/Pictures/wallpapers on every screen (Alt+Shift+F9); the ocean folder is
 #                      left out (its pictures are cut to one screen each)
 #   wallpaper sync     a monitor was plugged in (hyprland.lua): show the current wallpaper on it too
 #
@@ -69,6 +71,14 @@ case ${1:-} in
     start)
         exec 9>"$dir/lock"; flock 9
         ocean ;;
+    ocean)
+        exec 9>"$dir/lock"; flock 9
+        # already the ocean, one mpvpaper per screen: leave it running (no restart flicker)
+        if [[ $(cat "$dir/mode" 2>/dev/null) == ocean ]] &&
+           [[ $(pgrep -cx mpvpaper) -eq $(hyprctl monitors -j | jq length) ]]; then
+            exit 0
+        fi
+        ocean ;;
     random)
         exec 9>"$dir/lock"; flock 9
         pick=$(find "$walls" -path "$ocean" -prune -o -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) \
@@ -81,5 +91,5 @@ case ${1:-} in
         IFS=$'\t' read -r mode image < "$dir/mode"
         if [[ $mode == still && -f ${image:-} ]]; then still "$image"; else ocean; fi ;;
     *)
-        echo "usage: wallpaper start|random|sync" >&2; exit 2 ;;
+        echo "usage: wallpaper start|ocean|random|sync" >&2; exit 2 ;;
 esac

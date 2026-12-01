@@ -35,7 +35,7 @@
 | `Super+Shift+S` or `Print` | screenshot, like Windows' Snipping Tool: the screen freezes, drag an area or click a window (`Esc` cancels). It's copied to the clipboard and saved in `~/Pictures/Screenshots`; click the notification to draw on it (satty: opens large, with the pen in red; `Ctrl+wheel` zooms, `Alt` + right-drag resizes, `Alt+Shift+F` fills the screen; keys `b` pen, `z` arrow, `r` box, `t` text, `1`-`5` colours; `Enter` copies, saves and closes) |
 | `Shift+Print` | screenshot of the whole screen under the mouse (same clipboard, folder and notification) |
 | `Super+Shift+R` | screen recording: drag an area or click a window, recording starts (red `● REC` in the bar). Press again or click `● REC` to stop. MP4 in `~/Videos/Recordings`, with the computer's sound (no microphone); the notification plays it (Haruna) or shows it in the folder |
-| `Alt+F9` / `Alt+Shift+F9` | a random still wallpaper from `~/Pictures/wallpapers` on all screens (curated list: `packages/wallpapers.txt`) / back to the moving ocean (see Wallpaper) |
+| `Alt+F9` / `Alt+Shift+F9` | the moving ocean (see Wallpaper; nothing happens if it's already showing) / a random still wallpaper from `~/Pictures/wallpapers` on all screens (curated list: `packages/wallpapers.txt`) |
 | `Alt+Tab` / `Alt+Shift+Tab` | back to the previous window (any workspace or screen) / cycle the windows of this workspace |
 | `Super+V` | clipboard history (cliphist): pick an entry, then `Ctrl+V`. `cliphist wipe` empties it |
 | `Super+Left` / `Super+Right` | volume down / up (hold to keep going), like the laptop's volume keys: for the Glove80, which has none |
@@ -122,9 +122,10 @@ the icons were black. Drawing Zoom in software also fixed the icons but made all
   card, and ~1.4 GB of the card's 6 GB video memory (each player's decoding
   context; `hwdec-extra-frames=2` instead of mpv's 6 saves ~170 MiB). Software decoding would use less video memory
   but 5x the CPU and more RAM. Only the front moving
-  would cost about a third. Alt+F9 (a still) frees it all, e.g. before a game. mpvpaper's auto-pause (`-p`)
+  would cost about a third. Alt+Shift+F9 (a still) frees it all, e.g. before a game. mpvpaper's auto-pause (`-p`)
   rarely triggers: the terminals are slightly see-through and the gaps between windows show the wallpaper.
-- `wallpaper start` (at login, `Alt+Shift+F9`), `wallpaper random` (`Alt+F9`): `~/.local/bin/wallpaper`. Which screen
+- `wallpaper start` (at login), `wallpaper ocean` (`Alt+F9`: only if it isn't already showing), `wallpaper random`
+  (`Alt+Shift+F9`): `~/.local/bin/wallpaper`. Which screen
   shows which scene: `~/.config/hypr-host/wallpapers.conf` (by model, like the monitors).
 - The pictures are drawn by a program, not downloaded: `hosts/helios/wallpapers/ocean.py` (the scenes, the fog, the
   creatures), `render.sh` turns them into `~/Pictures/wallpapers/ocean/{laptop,front,right}.mp4` + `.png` (about 10

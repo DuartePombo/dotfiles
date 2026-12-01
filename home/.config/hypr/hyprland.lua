@@ -31,7 +31,7 @@ local lock        = "pidof hyprlock || hyprlock"
 -------------------
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("wallpaper start")                         -- the ocean, moving (~/.local/bin/wallpaper; Alt+F9)
+    hl.exec_cmd("wallpaper start")                         -- the ocean, moving (~/.local/bin/wallpaper; Alt+F9 brings it back)
     hl.exec_cmd("bar start")                              -- the bars (waybar, via ~/.local/bin/bar; Super+B)
     -- notifications (swaync) start on demand: the bar's bell asks for them at login, and the package's own service
     -- starts swaync then (and restarts it if it crashes). Starting it here too raced with that service.
@@ -318,9 +318,10 @@ hl.bind(mainMod .. " + T",      desktop_or_office("T", hl.dsp.layout("togglespli
 -- (covers the whole screen, bar too). Same key again to go back.
 hl.bind(mainMod .. " + F",         desktop_or_office("F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })))
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), always)
--- Wallpaper: Alt+F9 a random still from ~/Pictures/wallpapers on all screens, Alt+Shift+F9 back to the moving ocean
-hl.bind(mainMod .. " + F9",         hl.dsp.exec_cmd("wallpaper random"))
-hl.bind(mainMod .. " + SHIFT + F9", hl.dsp.exec_cmd("wallpaper start"))
+-- Wallpaper: Alt+F9 the moving ocean (nothing happens if it's already showing, so an accidental press is harmless),
+-- Alt+Shift+F9 a random still from ~/Pictures/wallpapers on all screens
+hl.bind(mainMod .. " + F9",         hl.dsp.exec_cmd("wallpaper ocean"))
+hl.bind(mainMod .. " + SHIFT + F9", hl.dsp.exec_cmd("wallpaper random"))
 hl.bind(mainMod .. " + period", leave_office(hl.dsp.exec_cmd(lock)), always)
 
 -- Move focus with mainMod + h/j/k/l
