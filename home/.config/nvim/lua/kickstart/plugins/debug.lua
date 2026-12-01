@@ -52,6 +52,8 @@ return {
     -- The same keys in VS Code (keybindings.json).
     { '<F1>', debug_current_file, desc = 'Debug: start (current file) / continue' },
     { '<S-F1>', function() require('dap').terminate() end, desc = 'Debug: stop' },
+    -- inside tmux, Shift+F1 reaches Neovim as F13 (the old "Shift+F1 = 13th F-key" convention)
+    { '<F13>', function() require('dap').terminate() end, desc = 'Debug: stop (Shift+F1 inside tmux)' },
     { '<F2>', function() require('dap').restart() end, desc = 'Debug: restart (from the top)' },
     { '<F5>', function() require('dap').step_over() end, desc = 'Debug: step over (next line)' },
     { '<F6>', function() require('dap').step_into() end, desc = 'Debug: step into' },
