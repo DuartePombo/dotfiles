@@ -81,10 +81,16 @@ mkdir -p "$private/glib-2.0/settings"
 } > "$private/glib-2.0/settings/keyfile"
 [[ -e $config/fontconfig ]] && ln -sfn "$config/fontconfig" "$private/fontconfig"
 
+# Fixed size, asked for exactly: with a row count (the menus' lines=9, or --lines) wofi works out the height itself and
+# leaves out the padding around the grid; on the front monitor's 1.333 scale it then kept switching between that size
+# and the real one (28 px apart), so the menu re-centred and shook at every key. Here wofi gets its own copy of the
+# config without lines/width/height, and the size it really ends up with (5 rows of thumbnails, search box, padding).
+grep -vE '^[[:space:]]*(lines|width|height)[[:space:]]*=' "$config/wofi/config" > "$private/wofi.config"
+
 line=$(GSETTINGS_BACKEND=keyfile XDG_CONFIG_HOME=$private \
-    wofi --conf "$config/wofi/config" --style "$config/wofi/style.css" \
+    wofi --conf "$private/wofi.config" --style "$config/wofi/style.css" \
     --dmenu --allow-images --cache-file /dev/null --prompt "Wallpaper" \
-    --columns 3 --lines 5 --width 1380 -D image_size=220 -D dmenu-print_line_num=true < "$cache/menu") || exit 0
+    --columns 3 --width 1408 --height 768 -D image_size=220 -D dmenu-print_line_num=true < "$cache/menu") || exit 0
 [[ $line =~ ^[0-9]+$ ]] || exit 0
 
 if (( line == 0 )); then
