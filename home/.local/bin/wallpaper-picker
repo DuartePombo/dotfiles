@@ -66,7 +66,24 @@ mark() { [[ $1 == "$current" ]] && printf '✓ '; true; }
     done
 } > "$cache/menu"
 
-line=$(wofi --dmenu --allow-images --cache-file /dev/null --prompt "Wallpaper" \
+# GTK slides the grid when the highlight goes past the last visible row; here it jumps instead. GTK on Wayland takes
+# that animation switch from the desktop settings (GSettings, not gtk-3.0/settings.ini), so wofi gets its own copy of
+# them with animations off (the dark theme and fonts copied as they are), and its config and style passed by path.
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+private=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/wallpaper-picker
+mkdir -p "$private/glib-2.0/settings"
+{
+    echo "[org/gnome/desktop/interface]"
+    echo "enable-animations=false"
+    for key in gtk-theme color-scheme icon-theme font-name cursor-theme cursor-size; do
+        value=$(gsettings get org.gnome.desktop.interface "$key" 2>/dev/null) && echo "$key=$value"
+    done
+} > "$private/glib-2.0/settings/keyfile"
+[[ -e $config/fontconfig ]] && ln -sfn "$config/fontconfig" "$private/fontconfig"
+
+line=$(GSETTINGS_BACKEND=keyfile XDG_CONFIG_HOME=$private \
+    wofi --conf "$config/wofi/config" --style "$config/wofi/style.css" \
+    --dmenu --allow-images --cache-file /dev/null --prompt "Wallpaper" \
     --columns 3 --lines 5 --width 1380 -D image_size=220 -D dmenu-print_line_num=true < "$cache/menu") || exit 0
 [[ $line =~ ^[0-9]+$ ]] || exit 0
 
