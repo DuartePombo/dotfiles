@@ -353,6 +353,10 @@ bar, kitty and VS Code.
   parent folder's name in front). That file stays on this machine, so work paths never reach the repo.
 - tmux (prefix `Ctrl+b`): `f` sessions and projects, `h`/`j`/`k`/`l` panes, `r` reload config, `[` copy mode (`v`
   select, `y` copy).
+- `merge-to-main` (repositories where you work alone): on a branch with your commits, it lists them, asks, then pushes
+  the branch, opens a pull request, merges it (commits kept), deletes the branch on GitHub and here, and updates your
+  `main`. Stops at the first step that fails; run it again to continue (an open PR is merged, not opened twice).
+  Refuses on `main`, with uncommitted changes, or with no new commits. Needs `gh auth login` once.
 - Node: mise (`mise use -g node@lts`, per project `mise use node@22`). Python: `uv` for pip-style projects;
   conda (Miniforge) for environments: `conda activate jupyter && jupyter lab`.
 - Docker: `docker ps`, `docker compose up -d`. Images and containers live on their own subvolumes and are not in

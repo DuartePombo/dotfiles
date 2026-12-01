@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# merge-to-main: for repositories where you work alone. Takes the branch you're on to main through a pull request:
+# pushes the branch, opens the PR from its commits, merges it (every commit kept), deletes the branch on GitHub and
+# here, and brings your main up to date. Shows the commits and asks first; stops at the first step that fails.
+# Needs gh logged in once (gh auth login).
+#
+#   git switch -c my-change      work, commit…      merge-to-main
+#
+# Run it again after a failed step: an already open PR for the branch is merged instead of opening a second one.
+set -euo pipefail
+
+base=main
+say() { printf 'merge-to-main: %s\n' "$*" >&2; }
+
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { say "not inside a git repository"; exit 1; }
+command -v gh >/dev/null || { say "gh isn't installed"; exit 1; }
+
+branch=$(git branch --show-current)
+if [[ -z $branch ]]; then
+    say "not on a branch (detached HEAD): git switch -c <name> first"; exit 1
+fi
+if [[ $branch == "$base" ]]; then
+    say "you're on $base: start a branch first (git switch -c <name>), commit there, then run this"; exit 1
+fi
+if ! git diff --quiet || ! git diff --cached --quiet; then
+    say "there are uncommitted changes: commit them (or git stash) first, so nothing is left behind"; exit 1
+fi
+count=$(git rev-list --count "$base..HEAD")
+if [[ $count -eq 0 ]]; then
+    say "$branch has no commits that $base doesn't have: nothing to merge"; exit 1
+fi
+
+echo "Branch $branch, $count commit(s) not in $base yet:"
+git log --oneline "$base..HEAD"
+read -r -p "Push it, open a PR and merge it into $base? [y/N] " answer || answer=
+if [[ $answer != [yY] ]]; then
+    echo "Stopped: nothing was pushed."
+    exit 1
+fi
+
+trap 'say "stopped: \"$BASH_COMMAND\" failed, nothing after it ran"' ERR
+
+git push -u origin HEAD
+if [[ $(gh pr view --json state --jq .state 2>/dev/null || true) == OPEN ]]; then
+    echo "A PR for $branch is already open: merging that one."
+else
+    gh pr create --base "$base" --fill
+fi
+gh pr merge --merge --delete-branch
+git switch "$base"
+git pull --ff-only
+echo "Done: $branch is merged into $base, and your $base is up to date."
