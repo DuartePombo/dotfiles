@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # wallpaper: the background on every screen.
 #
-#   wallpaper start    the ocean set: a gently moving loop on each screen (mpvpaper), the scene picked per screen in
-#                      ~/.config/hypr-host/wallpapers.conf. Stills (swaybg) if mpvpaper or the videos are missing.
-#                      At login (hyprland.lua).
-#   wallpaper ocean    the same, unless the ocean is already moving on every screen: then nothing (Alt+F9, so an
-#                      accidental press changes nothing)
-#   wallpaper random   one random image from ~/Pictures/wallpapers on every screen (Alt+Shift+F9); the ocean folder is
-#                      left out (its pictures are cut to one screen each)
-#   wallpaper sync     a monitor was plugged in (hyprland.lua): show the current wallpaper on it too
+#   wallpaper start        at login (hyprland.lua): the last choice again, remembered in ~/.local/state/wallpaper/last
+#                          (a picture picked before, else the ocean)
+#   wallpaper ocean        the ocean set: a gently moving loop on each screen (mpvpaper), the scene picked per screen in
+#                          ~/.config/hypr-host/wallpapers.conf; stills (swaybg) if mpvpaper or the videos are missing.
+#                          Nothing happens if it's already moving on every screen (Alt+F9: an accidental press is harmless)
+#   wallpaper set <image>  that picture on every screen (wallpaper-picker, "Wallpaper picker" in Alt+D)
+#   wallpaper random       one random picture from ~/Pictures/wallpapers on every screen (Alt+Shift+F9); the ocean folder
+#                          is left out (its pictures are cut to one screen each)
+#   wallpaper sync         a monitor was plugged in (hyprland.lua): show the current wallpaper on it too
 #
 # The ocean videos and stills: ~/Pictures/wallpapers/ocean/<scene>.mp4 and .png, made by the dotfiles'
 # hosts/helios/wallpapers/render.sh. -p asks mpvpaper to pause while Hyprland reports the wallpaper hidden (rare: the
@@ -16,8 +17,9 @@
 # hwdec-extra-frames=2 (mpv keeps 6): ~170 MiB less video memory for the three screens, playback unchanged.
 
 set -u
-dir=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/wallpaper
-mkdir -p "$dir"
+dir=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/wallpaper        # what's showing now (this session)
+saved=${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper/last    # the last choice, kept for the next login
+mkdir -p "$dir" "${saved%/*}"
 walls=$HOME/Pictures/wallpapers
 ocean=$walls/ocean
 conf=$HOME/.config/hypr-host/wallpapers.conf
@@ -59,18 +61,21 @@ ocean() {
         fi
     done < <(hyprctl monitors -j | jq -r '.[] | "\(.name)\t\(.description)"')
     echo ocean > "$dir/mode"
+    cp "$dir/mode" "$saved"
 }
 
 still() {  # $1 image, on every screen
     stop
     setsid swaybg -i "$1" -m fill >/dev/null 2>&1 9>&- &
     printf 'still\t%s\n' "$1" > "$dir/mode"
+    cp "$dir/mode" "$saved"
 }
 
 case ${1:-} in
     start)
         exec 9>"$dir/lock"; flock 9
-        ocean ;;
+        { IFS=$'\t' read -r mode image < "$saved"; } 2>/dev/null || mode=ocean
+        if [[ $mode == still && -f ${image:-} ]]; then still "$image"; else ocean; fi ;;
     ocean)
         exec 9>"$dir/lock"; flock 9
         # already the ocean, one mpvpaper per screen: leave it running (no restart flicker)
@@ -79,6 +84,10 @@ case ${1:-} in
             exit 0
         fi
         ocean ;;
+    set)
+        [[ -f ${2:-} ]] || { echo "wallpaper set: no such picture: ${2:-}" >&2; exit 1; }
+        exec 9>"$dir/lock"; flock 9
+        still "$(realpath "$2")" ;;
     random)
         exec 9>"$dir/lock"; flock 9
         pick=$(find "$walls" -path "$ocean" -prune -o -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) \
@@ -91,5 +100,5 @@ case ${1:-} in
         IFS=$'\t' read -r mode image < "$dir/mode"
         if [[ $mode == still && -f ${image:-} ]]; then still "$image"; else ocean; fi ;;
     *)
-        echo "usage: wallpaper start|ocean|random|sync" >&2; exit 2 ;;
+        echo "usage: wallpaper start|ocean|set <image>|random|sync" >&2; exit 2 ;;
 esac

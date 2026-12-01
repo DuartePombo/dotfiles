@@ -31,7 +31,7 @@ local lock        = "pidof hyprlock || hyprlock"
 -------------------
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("wallpaper start")                         -- the ocean, moving (~/.local/bin/wallpaper; Alt+F9 brings it back)
+    hl.exec_cmd("wallpaper start")                         -- the last choice: the moving ocean or a picture (~/.local/bin/wallpaper)
     hl.exec_cmd("bar start")                              -- the bars (waybar, via ~/.local/bin/bar; Super+B)
     -- notifications (swaync) start on demand: the bar's bell asks for them at login, and the package's own service
     -- starts swaync then (and restarts it if it crashes). Starting it here too raced with that service.

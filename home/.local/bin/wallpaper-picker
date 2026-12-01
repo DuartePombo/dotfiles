@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# wallpaper-picker: choose the desktop background from a grid of thumbnails ("Wallpaper picker" in Alt+D). The
+# menu is wofi, so it looks like Alt+D (~/.config/wofi/style.css). The first tile is the moving ocean, then every
+# picture in ~/Pictures/wallpapers (✓ = showing now). Type to filter by name, Enter sets it on every screen, Esc
+# closes. It goes through ~/.local/bin/wallpaper, which also brings the choice back at the next login.
+# Thumbnails are made once with ImageMagick and kept in ~/.cache/wallpaper-picker; new pictures get theirs on the next
+# open, and thumbnails of deleted pictures are removed.
+set -euo pipefail
+
+walls=$HOME/Pictures/wallpapers
+ocean_still=$walls/ocean/front.png          # stands for the moving ocean in the grid
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/wallpaper-picker
+mode_file=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/wallpaper/mode
+mkdir -p "$cache"
+
+mapfile -d '' pictures < <(find "$walls" -path "$walls/ocean" -prune -o -type f \
+    \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) -print0 | sort -z)
+
+# Thumbnail file of a picture: its path inside the wallpaper folder, with / and : (wofi's separator) replaced
+thumb_of() {
+    local rel=${1#"$walls"/}
+    rel=${rel//\//__}
+    printf '%s/%s.jpg' "$cache" "${rel//:/_}"
+}
+
+# Make the missing (or outdated) thumbnails, all processor cores at once: 16:9, cut to fill
+todo=()
+for picture in "$ocean_still" "${pictures[@]}"; do
+    [[ -f $picture ]] || continue
+    thumb=$(thumb_of "$picture")
+    [[ -f $thumb && $thumb -nt $picture ]] || todo+=("$picture" "$thumb")
+done
+if (( ${#todo[@]} )); then
+    count=$(( ${#todo[@]} / 2 ))
+    (( count > 20 )) && notify-send -a "Wallpaper picker" "Making $count thumbnails" "Only this once: a few seconds."
+    # shellcheck disable=SC2016  # $1/$2 belong to the inner sh, not to this script
+    printf '%s\0' "${todo[@]}" | xargs -0 -n 2 -P "$(nproc)" sh -c \
+        'magick -quiet "$1[0]" -auto-orient -thumbnail "384x216^" -gravity center -extent 384x216 -quality 85 "$2.part.jpg" &&
+         mv "$2.part.jpg" "$2"' _
+fi
+
+# Thumbnails whose picture is gone
+declare -A keep=()
+for picture in "$ocean_still" "${pictures[@]}"; do keep[$(thumb_of "$picture")]=1; done
+for thumb in "$cache"/*.jpg; do
+    [[ -e $thumb && -z ${keep[$thumb]:-} ]] && rm -f "$thumb"
+done
+
+# What's showing now gets a ✓
+current=ocean
+if [[ -r $mode_file ]]; then
+    IFS=$'\t' read -r mode image < "$mode_file" || true
+    [[ ${mode:-} == still ]] && current=${image:-}
+fi
+mark() { [[ $1 == "$current" ]] && printf '✓ '; true; }
+
+# One line per tile: img:<thumbnail>:text:<name>. Line 0 is the ocean, line N is pictures[N-1].
+{
+    printf 'img:%s:text:%sOcean (moving)\n' "$(thumb_of "$ocean_still")" "$(mark ocean)"
+    for picture in "${pictures[@]}"; do
+        name=${picture##*/}
+        name=${name%.*}
+        name=${name//[_-]/ }
+        (( ${#name} > 18 )) && name="${name:0:17}…"     # long names would leave room for only two columns
+        printf 'img:%s:text:%s%s\n' "$(thumb_of "$picture")" "$(mark "$picture")" "$name"
+    done
+} > "$cache/menu"
+
+line=$(wofi --dmenu --allow-images --cache-file /dev/null --prompt "Wallpaper" \
+    --columns 3 --lines 5 --width 1380 -D image_size=220 -D dmenu-print_line_num=true < "$cache/menu") || exit 0
+[[ $line =~ ^[0-9]+$ ]] || exit 0
+
+if (( line == 0 )); then
+    exec wallpaper ocean
+else
+    exec wallpaper set "${pictures[line - 1]}"
+fi

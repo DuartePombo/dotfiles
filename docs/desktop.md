@@ -112,6 +112,10 @@ the icons were black. Drawing Zoom in software also fixed the icons but made all
 - Tray: Wi-Fi (nm-applet), Bluetooth (blueman).
 
 ## Wallpaper
+- **Wallpaper picker** (in `Alt+D`): a grid of thumbnails in the same menu style, the moving ocean first, then every
+  picture in `~/Pictures/wallpapers` (✓ = showing now). Type to filter, `Enter` sets it on every screen, `Esc` closes.
+  The choice stays after a logout or restart. Thumbnails are made once (ImageMagick, a few seconds) and kept in
+  `~/.cache/wallpaper-picker`; new pictures in the folder get theirs the next time it opens.
 - The ocean: a gently moving wallpaper on each screen, one continuous fog across the desk. Laptop: a jellyfish with a
   whale far away; front: five jellyfish, one of them a moon jellyfish; right: one jellyfish under soft light rays.
   Neon line art in the Catppuccin colours, seamless 12-second loops at 24 frames a second (12 fps with 24 s loops was
@@ -124,8 +128,9 @@ the icons were black. Drawing Zoom in software also fixed the icons but made all
   but 5x the CPU and more RAM. Only the front moving
   would cost about a third. Alt+Shift+F9 (a still) frees it all, e.g. before a game. mpvpaper's auto-pause (`-p`)
   rarely triggers: the terminals are slightly see-through and the gaps between windows show the wallpaper.
-- `wallpaper start` (at login), `wallpaper ocean` (`Alt+F9`: only if it isn't already showing), `wallpaper random`
-  (`Alt+Shift+F9`): `~/.local/bin/wallpaper`. Which screen
+- `wallpaper start` (at login: the last choice, kept in `~/.local/state/wallpaper/last`), `wallpaper ocean` (`Alt+F9`:
+  only if it isn't already showing), `wallpaper set <picture>` (the picker), `wallpaper random` (`Alt+Shift+F9`):
+  `~/.local/bin/wallpaper`, the picker is `~/.local/bin/wallpaper-picker`. Which screen
   shows which scene: `~/.config/hypr-host/wallpapers.conf` (by model, like the monitors).
 - The pictures are drawn by a program, not downloaded: `hosts/helios/wallpapers/ocean.py` (the scenes, the fog, the
   creatures), `render.sh` turns them into `~/Pictures/wallpapers/ocean/{laptop,front,right}.mp4` + `.png` (about 10
